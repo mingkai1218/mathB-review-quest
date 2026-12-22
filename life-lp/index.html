@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>我的人生可行域｜互動式線性規劃</title>
+<style>
+:root{--bg:#f5f7f8;--ink:#172e37;--muted:#61737d;--line:#dbe4e7;--card:#fff;--teal:#0c867f;--teal-light:#e2f4f0;--blue:#4771ce;--gold:#c28b22;--rose:#b85e76;--shadow:0 12px 36px rgba(22,56,65,.055)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.55}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1330px;margin:auto;padding:24px 24px 48px}
+.hero{background:linear-gradient(115deg,#143f49 0%,#126e69 72%,#218d7e 100%);color:#fff;padding:30px 34px 28px;border-radius:22px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-75px;top:-110px;width:345px;height:345px;border:1px solid #ffffff32;border-radius:50%;box-shadow:0 0 0 50px #ffffff0c,0 0 0 100px #ffffff0b;pointer-events:none}
+.eyebrow{font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:12px;color:#a9e1dc}
+h1{font-size:clamp(24px,3vw,38px);line-height:1.25;margin:10px 0 12px;letter-spacing:.025em}
+.hero p{max-width:750px;margin:0;color:#e1f2ef;font-size:14px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-tags span{display:inline-block;border:1px solid #ffffff50;border-radius:99px;background:#ffffff13;padding:5px 11px;font-size:12px}
+.identity{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.identity label{font-size:13px;color:var(--muted);display:flex;gap:7px;align-items:center}
+.identity input{width:112px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink)}
+.identity input#studentName{width:140px}
+.layout{display:grid;grid-template-columns:minmax(315px,380px) minmax(0,1fr);gap:20px;align-items:start}
+.controls,.results{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);padding:21px 23px}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.num{font-size:12px;font-weight:850;color:var(--teal);background:var(--teal-light);padding:3px 8px;border-radius:7px;letter-spacing:.03em}
+h2{font-size:18px;margin:0;font-weight:800;letter-spacing:.02em}
+h3{font-size:15px;margin:0 0 10px}
+.hint{font-size:12px;color:var(--muted);margin:0 0 13px}
+.form-grid{display:grid;grid-template-columns:1fr 98px;gap:9px 13px;align-items:center}
+.form-grid label{font-size:13.5px}
+.small-note{font-size:11px;color:var(--muted);display:block;line-height:1.45;margin-top:2px}
+.form-grid input[type=number]{width:100%;min-width:0;border:1px solid #cbdadd;border-radius:9px;padding:9px 7px;text-align:right;background:#fcfefe;transition:border-color .15s,box-shadow .15s;font-variant-numeric:tabular-nums}
+.form-grid input:focus,.identity input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px #0c867f23}
+.form-grid input.invalid{border-color:#be4f53;background:#fff1f1}
+.f-total{margin-top:15px;padding:12px 14px;border-radius:11px;background:var(--teal-light);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.f-total strong{font-size:22px;color:#096f69;font-variant-numeric:tabular-nums;white-space:nowrap}
+.f-total span{font-size:13px;color:#2b6865}
+.error{font-size:12px;margin:8px 0 0;color:#a23c44;display:none}
+.error.show{display:block}
+.separator{height:1px;background:var(--line);margin:15px 0}
+.choice{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px;cursor:pointer;transition:background .15s,border-color .15s;align-items:flex-start}
+.choice:has(input:checked){background:#f3faf9;border-color:#93cbc4}
+.choice input{width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--teal)}
+.choice-text{min-width:0;flex:1}
+.choice-text b{font-size:13px;display:block}
+.choice-text small{display:block;color:var(--muted);font-size:11.5px}
+.choice .formula{font-weight:750;color:#2a5660;font-size:12px;white-space:nowrap;margin-top:2px}
+.mini-dot{display:inline-block;width:10px;height:10px;border-radius:100%;margin-right:5px;vertical-align:middle}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.btn{background:var(--teal);color:#fff;border:1px solid var(--teal);font-size:13px;font-weight:700;border-radius:10px;padding:10px 13px;display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.btn:hover{filter:brightness(.93)}
+.btn.secondary{color:#2b5360;border-color:#c7d9dc;background:#fff}
+.btn:focus-visible{outline:3px solid #94d4c6;outline-offset:2px}
+.chart-panel{padding:22px 24px 17px}
+.chart-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.chart-title{margin-bottom:4px}
+.status{font-size:12px;color:#117d75;background:#e5f5f2;border-radius:99px;padding:5px 11px;font-weight:750}
+.status.bad{color:#9c3741;background:#fee9e8}
+.status.neutral{color:#6a6071;background:#f3edf8}
+.plot{width:100%;max-width:730px;display:block;margin:8px auto 2px;user-select:none;touch-action:manipulation;cursor:crosshair}
+.plot text{font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;justify-content:center;padding:8px 0 10px;border-top:1px solid #e7eeef}
+.legend span{font-size:11.5px;color:#4b606b;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.legend i{width:24px;height:3px;display:inline-block;border-radius:2px;flex-shrink:0}
+.graph-help{margin:4px 0 0;text-align:center;color:var(--muted);font-size:12px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:4px}
+.info-grid .panel{box-shadow:none}
+.constraints-list{display:grid;gap:6px}
+.eq{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e0e9eb;font-variant-numeric:tabular-nums;padding:3px 0}
+.eq:last-child{border:0}
+.eq b{font-size:13px;font-weight:720;white-space:nowrap}
+.eq span{font-size:12px;color:var(--muted)}
+.alert{padding:10px 12px;border:1px solid #e7d0a4;background:#fff9ec;color:#8a6120;border-radius:10px;font-size:12px;line-height:1.6;margin:5px 0}
+.point-list{margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;list-style:none}
+.point-list li{font-size:12px;border-radius:8px;background:#eef3f5;padding:5px 8px;font-variant-numeric:tabular-nums}
+.opt-card{border:1px solid #e5e9ec;border-left:4px solid var(--c);padding:10px 12px;border-radius:9px;margin-bottom:9px}
+.opt-card b{display:block;font-size:13px}
+.opt-card .opt-txt{font-size:12px;color:#51656e;margin-top:4px}
+.notice{background:#f4f7f8;border-radius:10px;padding:10px 12px;color:#60747c;font-size:12px;line-height:1.65}
+.reflection{margin:0;padding-left:20px;font-size:13px}
+.reflection li{padding:4px 0}
+.answer-line{width:100%;min-height:56px;resize:vertical;border:1px solid #d4e0e3;border-radius:8px;padding:8px 10px;margin-top:8px;background:#fbfdfd}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin:25px 0 0}
+.emphasize{color:#075e59;font-weight:700}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}.controls>.panel:last-child{grid-column:1/-1}.plot{max-width:660px}}
+@media(max-width:670px){.wrap{padding:12px 12px 30px}.hero{padding:23px 20px;border-radius:17px}.identity{margin:14px 0}.layout,.controls,.info-grid{display:flex;flex-direction:column;gap:13px}.panel{width:100%;padding:17px 17px}.chart-panel{padding:15px}.status{font-size:11px}.legend{gap:7px 10px}.legend span{font-size:10px}.graph-help{font-size:11px}.form-grid{grid-template-columns:minmax(0,1fr) 90px}}
+@media print{@page{size:A4 landscape;margin:9mm}body{background:white;color:#111;font-size:10px}.wrap{max-width:none;padding:0}.hero{padding:8px 0;background:transparent;color:black;border-radius:0}.hero h1{color:#111;font-size:20px;margin:4px 0}.hero .eyebrow,.hero-tags,.hero p{display:none}.identity{margin:8px 0}.identity input{border:0;border-bottom:1px solid #777;border-radius:0;padding:2px;background:transparent;font-size:11px}.layout{grid-template-columns:225px 1fr;gap:12px}.controls{display:flex}.controls .panel{padding:9px 12px;break-inside:avoid}.controls .panel:nth-child(1){display:none}.controls .panel:nth-child(3){display:none}.panel{border:1px solid #ccc;box-shadow:none;border-radius:8px;padding:10px 12px}.chart-panel{padding:8px 12px}.plot{max-width:430px;max-height:350px;margin:0 auto}.results{gap:8px}.info-grid{gap:8px}.info-grid .panel{padding:8px}.panel-head{margin-bottom:4px}.panel-head h2{font-size:14px}.small-note,.hint{font-size:10px;margin-bottom:4px}.form-grid{gap:4px;grid-template-columns:1fr 65px}.form-grid input[type=number]{padding:2px 4px;border:0;border-bottom:1px solid #bbb;border-radius:0}.actions,.graph-help,.footer,.reflection-wrap{display:none!important}.legend{padding:3px}.point-list li{font-size:10px}.opt-card{padding:5px;margin-bottom:5px}.opt-card .opt-txt{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">LIFE × MATHEMATICS / 互動式線性規劃</div>
+  <h1>我的人生，不只有一種最佳解</h1>
+  <p>每個人的時間、能力與身心需求都不同。調整自己的限制條件，觀察「人生可行域」如何改變；勾選不同的人生價值取向，看看最佳解在哪裡。</p>
+  <div class="hero-tags"><span>每日 24 小時</span><span>二元一次不等式</span><span>可行域自動繪製</span><span>人生最佳解</span><span>免註冊・離線可用</span></div>
+</header>
+<div class="identity">
+  <label>班級 <input id="studentClass" type="text" placeholder="例如 機械二"></label>
+  <label>座號 <input id="studentNum" type="text" placeholder="例如 12"></label>
+  <label>姓名 <input id="studentName" type="text" placeholder="請填姓名"></label>
+</div>
+<main class="layout">
+  <section class="controls" aria-label="學生個人參數">
+    <div class="panel">
+      <div class="panel-head"><span class="num">STEP 01</span><h2>我的 24 小時</h2></div>
+      <p class="hint">先估算每天固定要花的時間。可支配時間 F 會自動計算。</p>
+      <div class="form-grid">
+        <label for="sleep">睡眠時間 <span class="small-note">包含午睡等睡眠</span></label><input id="sleep" type="number" min="0" max="24" step="0.5" value="7.5" aria-label="睡眠時間">
+        <label for="school">上課／固定活動 <span class="small-note">學校或工作等無法自由更動的時數</span></label><input id="school" type="number" min="0" max="24" step="0.5" value="7" aria-label="上課或固定活動時間">
+        <label for="commute">交通通勤</label><input id="commute" type="number" min="0" max="24" step="0.25" value="1" aria-label="交通通勤時間">
+        <label for="meals">三餐／盥洗</label><input id="meals" type="number" min="0" max="24" step="0.25" value="2" aria-label="三餐盥洗時間">
+        <label for="other">家務／其他必要事項</label><input id="other" type="number" min="0" max="24" step="0.25" value="0.5" aria-label="其他必要事項時間">
+      </div>
+      <div class="f-total"><span>可支配時間<br><small>F = 24 − 固定時數</small></span><strong id="freeValue" aria-live="polite">6 小時</strong></div>
+      <p id="timeError" class="error" role="alert"></p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="num">STEP 02</span><h2>設定我的限制</h2></div>
+      <p class="hint">可以根據個人狀況填寫，也可以使用假想數據，不需要揭露隱私。</p>
+      <div class="form-grid">
+        <label for="P"><b>P</b>｜專業學習上限 <span class="small-note">每天最多有效投入學習的時數</span></label><input id="P" type="number" min="0" max="24" step="0.25" value="3" aria-label="P 專業學習時數上限">
+        <label for="R"><b>R</b>｜基本恢復需求 <span class="small-note">即使不增加學習也需要的休閒時間</span></label><input id="R" type="number" min="0" max="24" step="0.25" value="1" aria-label="R 基本恢復需求">
+        <label for="K"><b>K</b>｜恢復需求係數 <span class="small-note">每增加 1 小時學習，需要多幾小時調適</span></label><input id="K" type="number" min="0" max="5" step="0.05" value="0.5" aria-label="K 恢復需求係數">
+        <label for="H"><b>H</b>｜休閒調適上限 <span class="small-note">每天最多能安排多少休閒時數</span></label><input id="H" type="number" min="0" max="24" step="0.25" value="4" aria-label="H 休閒調適時數上限">
+      </div>
+      <div class="notice" style="margin-top:14px">符號說明：<b>H</b> 為每日休閒與身心調適時數的上限；<b>K</b> 為每增加 1 小時學習所需的額外恢復時數。模型中的 <b>y ≥ R + Kx</b> 是個人假設，不是心理量表。</div>
+      <p id="parameterError" class="error" role="alert"></p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="num">STEP 03</span><h2>勾選人生價值取向</h2></div>
+      <p class="hint">可同時勾選多項，比較同一個可行域下，不同目標函數的最佳解。</p>
+      <label class="choice"><input id="goalGrow" type="checkbox" checked><span class="choice-text"><b><i class="mini-dot" style="background:#2e74ba"></i>專業成長優先</b><small>重視課業與專業累積</small></span><span class="formula">Z = 4x + 2y</span></label>
+      <label class="choice"><input id="goalBalance" type="checkbox"><span class="choice-text"><b><i class="mini-dot" style="background:#9261bb"></i>生活平衡取向</b><small>讓學習與調適擁有同等權重</small></span><span class="formula">Z = 3x + 3y</span></label>
+      <label class="choice"><input id="goalWell" type="checkbox"><span class="choice-text"><b><i class="mini-dot" style="background:#dc7b34"></i>身心健康優先</b><small>重視生活品質與休息</small></span><span class="formula">Z = 2x + 4y</span></label>
+      <div class="actions">
+        <button class="btn secondary" type="button" id="resetBtn">↺ 還原示範數值</button>
+        <button class="btn" type="button" id="pngBtn">↓ 下載圖形 PNG</button>
+        <button class="btn secondary" type="button" id="printBtn">▤ 列印結果</button>
+      </div>
+    </div>
+  </section>
+  <section class="results" aria-label="即時圖形與分析結果">
+    <div class="panel chart-panel">
+      <div class="chart-top"><div><div class="panel-head chart-title"><span class="num">STEP 04</span><h2>我的人生可行域</h2></div><div class="hint">x＝每天專業學習時數；y＝每天休閒與身心調適時數（不含睡眠）</div></div><span id="status" class="status" aria-live="polite">正在計算…</span></div>
+      <svg id="chart" class="plot" viewBox="0 0 720 630" role="img" aria-label="人生線性規劃可行域與最佳解圖形"></svg>
+      <div class="legend" aria-label="直線圖例">
+        <span><i style="background:#6376ca"></i>x + y = F</span><span><i style="background:#ba863b"></i>x = P</span><span><i style="background:#bd6970"></i>y = R + Kx</span><span><i style="background:#009b96"></i>y = H</span><span><i style="background:#8ecac1;height:9px;opacity:.8"></i>可行域</span>
+      </div>
+      <p class="graph-help" id="graphHint">點擊綠色可行域內的一個位置，標記「我自己的選擇點 A」。座標以 0.25 小時為單位。</p>
+      <div id="graphError" class="error" aria-live="polite"></div>
+    </div>
+    <div class="info-grid">
+      <section class="panel">
+        <div class="panel-head"><span class="num">MODEL</span><h2>我的限制式</h2></div>
+        <div id="constraints" class="constraints-list" aria-live="polite"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="num">VERTICES</span><h2>可行域頂點</h2></div>
+        <div id="vertices" aria-live="polite"></div>
+        <div id="choiceResult" class="notice" style="margin-top:10px">尚未選擇個人生活安排點 A。</div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><span class="num">STEP 05</span><h2>不同目標，最佳解在哪裡？</h2></div>
+      <div id="optimal" aria-live="polite"></div>
+      <div class="notice">提醒：最佳解是「在這組限制與權重下，目標函數 Z 最大」的數學結果；它不代表唯一正確的人生選擇。若一段邊界上的 Z 相同，則有無限多個最佳解。</div>
+    </section>
+    <section class="panel reflection-wrap">
+      <div class="panel-head"><span class="num">REFLECT</span><h2>想一想：這張圖告訴我什麼？</h2></div>
+      <ol class="reflection">
+        <li>對我影響最大的限制條件是哪一個？為什麼？</li>
+        <li>若希望多學習 1 小時，我需要調整哪些資源或限制？</li>
+        <li>你選擇的生活安排點 A 與數學最佳解相同嗎？為什麼？</li>
+      </ol>
+      <textarea id="reflection" class="answer-line" placeholder="寫下你的一句話：我發現，限制我的不一定是……，而是……"></textarea>
+    </section>
+  </section>
+</main>
+<p class="footer">數學是幫助我們看見選擇的工具，不是替我們決定人生的標準答案。</p>
+</div>
+<script>
+(function(){'use strict';
+ const $ = id=>document.getElementById(id);
+ const timeIds=['sleep','school','commute','meals','other'];
+ const paramIds=['P','R','K','H'];
+ const SVG='http://www.w3.org/2000/svg';
+ const goals=[{id:'goalGrow',title:'專業成長優先',a:4,b:2,color:'#2e74ba'}, {id:'goalBalance',title:'生活平衡取向',a:3,b:3,color:'#9261bb'}, {id:'goalWell',title:'身心健康優先',a:2,b:4,color:'#dc7b34'}];
+ const defaults={sleep:7.5,school:7,commute:1,meals:2,other:.5,P:3,R:1,K:.5,H:4};
+ let current=null, personal=null, feedbackTimeout=null;
+ const fmt=v=>String(Number((Math.abs(v)<0.000001?0:v).toFixed(3)));
+ const fmtPair=p=>`(${fmt(p.x)}, ${fmt(p.y)})`;
+ const close=(a,b)=>Math.abs(a-b)<1e-6;
+ const el=(tag,attributes={},content='')=>{const e=document.createElementNS(SVG,tag);for(const[k,v] of Object.entries(attributes))e.setAttribute(k,String(v));if(content)e.textContent=content;return e};
+ const html=(target,value)=>{target.innerHTML=value};
+ function parseValid(id,max){const inp=$(id),n=Number(inp.value);let ok=inp.value.trim()!==''&&Number.isFinite(n)&&n>=0&&n<=max;inp.classList.toggle('invalid',!ok);return ok?n:null;}
+ function calculatePolygon(axis,planes){let poly=[{x:0,y:0},{x:axis,y:0},{x:axis,y:axis},{x:0,y:axis}];for(const h of planes){if(!poly.length)break;let next=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const dp=h.a*p.x+h.b*p.y-h.c,dq=h.a*q.x+h.b*q.y-h.c,ip=dp<=1e-8,iq=dq<=1e-8;if(ip)next.push(p);if(ip!==iq){const t=dp/(dp-dq);if(Number.isFinite(t))next.push({x:p.x+t*(q.x-p.x),y:p.y+t*(q.y-p.y)})}}poly=next}
+  let unique=[];for(const p of poly){if(!unique.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<1e-6))unique.push(p)}
+  if(unique.length>2){let simplified=[];for(let i=0;i<unique.length;i++){const a=unique[(i-1+unique.length)%unique.length],b=unique[i],c=unique[(i+1)%unique.length];const cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(Math.abs(cross)>1e-7)simplified.push(b)}if(simplified.length>=2)unique=simplified}
+  return unique;
+ }
+ function makeLineSeg(h,max){let pts=[];const put=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&x>=-1e-7&&y>=-1e-7&&x<=max+1e-7&&y<=max+1e-7&&!pts.some(p=>Math.hypot(p.x-x,p.y-y)<1e-6))pts.push({x:Math.max(0,Math.min(max,x)),y:Math.max(0,Math.min(max,y))})};if(Math.abs(h.b)>1e-10){put(0,h.c/h.b);put(max,(h.c-h.a*max)/h.b)}if(Math.abs(h.a)>1e-10){put(h.c/h.a,0);put((h.c-h.b*max)/h.a,max)}if(pts.length<2)return null;let best=null,dist=-1;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d>dist){dist=d;best=[pts[i],pts[j]]}}return best}
+ function validChoice(p,params){if(!p||!params)return false;const{F,P,R,K,H}=params;const t=1e-6;return p.x>=-t&&p.y>=-t&&p.x+p.y<=F+t&&p.x<=P+t&&p.y>=R+K*p.x-t&&p.y<=H+t}
+ function getData(){let valid=true,tsum=0;for(const id of timeIds){const v=parseValid(id,24);if(v===null)valid=false;else tsum+=v}const F=24-tsum;
+  $('freeValue').textContent=valid?`${fmt(F)} 小時`:'—';
+  $('timeError').classList.toggle('show',!valid||F<0);
+  $('timeError').textContent=!valid?'固定活動時數須填 0～24 的數字。':F<0?'固定活動合計超過 24 小時，請重新調整。':'';
+  const params={F};for(const id of paramIds){let v=parseValid(id,id==='K'?5:24);if(v===null)valid=false;params[id]=v}
+  $('parameterError').classList.toggle('show',paramIds.some(id=>params[id]===null));
+  $('parameterError').textContent='P、R、H 請填 0～24；K 請填 0～5 的數字。';
+  return valid&&F>=0?params:null}
+ const chart={W:720,H:630,left:90,top:37,size:520};
+ function draw(params,polygon,active,optimals,axis){const svg=$('chart');svg.replaceChildren();const{left,top,size}=chart;const scale=size/axis;const x=v=>left+v*scale,y=v=>top+size-v*scale;const add=(e)=>svg.appendChild(e);
+  add(el('rect',{x:left,y:top,width:size,height:size,rx:2,fill:'#fcfefe',stroke:'#d9e4e8'}));
+  const step=axis<=12?1:axis<=18?2:3;for(let n=0;n<=axis+1e-6;n+=step){const pos=x(n),py=y(n);add(el('line',{x1:pos,y1:top,x2:pos,y2:top+size,stroke:'#e0e8ed','stroke-width':1}));add(el('line',{x1:left,y1:py,x2:left+size,y2:py,stroke:'#e0e8ed','stroke-width':1}));add(el('text',{x:pos,y:top+size+23,'font-size':13,'text-anchor':'middle',fill:'#657983'},fmt(n)));add(el('text',{x:left-13,y:py+4,'font-size':13,'text-anchor':'end',fill:'#657983'},fmt(n)))}
+  if(polygon.length>0){if(polygon.length>=3){const pts=polygon.map(p=>`${x(p.x)},${y(p.y)}`).join(' ');add(el('polygon',{points:pts,fill:'#26b0a1','fill-opacity':.23,stroke:'#08877d','stroke-width':3,'stroke-linejoin':'round'}))}else if(polygon.length===2){add(el('line',{x1:x(polygon[0].x),y1:y(polygon[0].y),x2:x(polygon[1].x),y2:y(polygon[1].y),stroke:'#0c877e','stroke-width':6}))}else{add(el('circle',{cx:x(polygon[0].x),cy:y(polygon[0].y),r:6,fill:'#087c71'}))}}
+  const lines=[{a:1,b:1,c:params.F,color:'#6376ca',dash:''},{a:1,b:0,c:params.P,color:'#ba863b',dash:'6 5'},{a:params.K,b:-1,c:-params.R,color:'#bd6970',dash:''},{a:0,b:1,c:params.H,color:'#009b96',dash:'8 5'}];
+  for(const line of lines){const pair=makeLineSeg(line,axis);if(pair)add(el('line',{x1:x(pair[0].x),y1:y(pair[0].y),x2:x(pair[1].x),y2:y(pair[1].y),stroke:line.color,'stroke-width':2.5,'stroke-dasharray':line.dash,opacity:.87}))}
+  add(el('line',{x1:left,y1:top,x2:left,y2:top+size+4,stroke:'#243d46','stroke-width':2.2}));add(el('line',{x1:left-4,y1:top+size,x2:left+size+5,y2:top+size,stroke:'#243d46','stroke-width':2.2}));
+  add(el('text',{x:left+size+10,y:top+size+7,'font-size':18,'font-weight':800,fill:'#173944'},'x'));
+  add(el('text',{x:left-2,y:top-11,'font-size':18,'font-weight':800,fill:'#173944'},'y'));
+  add(el('text',{x:left+size/2,y:top+size+54,'font-size':15,'text-anchor':'middle',fill:'#4b626e'},'專業／課業學習（小時）'));
+  add(el('text',{x:18,y:top+size/2,transform:`rotate(-90 18 ${top+size/2})`,'font-size':15,'text-anchor':'middle',fill:'#4b626e'},'休閒／身心調適（小時）'));
+  for(const goal of optimals){if(goal.ties.length>=2){let [a,b]=farthestPair(goal.ties);add(el('line',{x1:x(a.x),y1:y(a.y),x2:x(b.x),y2:y(b.y),stroke:goal.color,'stroke-width':8,'stroke-linecap':'round','stroke-dasharray':'12 6',opacity:.80}));const mx=(x(a.x)+x(b.x))/2,my=(y(a.y)+y(b.y))/2;add(el('text',{x:mx,y:my-12,'font-weight':750,'font-size':12,'text-anchor':'middle',fill:goal.color},'同分最佳解'))}else if(goal.ties.length===1){const p=goal.ties[0];add(el('circle',{cx:x(p.x),cy:y(p.y),r:11,fill:goal.color,'fill-opacity':.18}));add(el('circle',{cx:x(p.x),cy:y(p.y),r:5,stroke:'#fff','stroke-width':1.8,fill:goal.color}));const dx=p.x>=axis*.68?-13:14,dy=p.y>=axis*.77?18:-12;add(el('text',{x:x(p.x)+dx,y:y(p.y)+dy,'text-anchor':dx<0?'end':'start','font-size':13,'font-weight':800,fill:goal.color},goal.short))}}
+  for(let i=0;i<polygon.length;i++){const p=polygon[i],name='V'+(i+1),cx=x(p.x),cy=y(p.y);add(el('circle',{cx,cy,r:3.8,fill:'#106e69',stroke:'#fff','stroke-width':1.5}));const tx=cx+((p.x>=axis*.77)?-11:9),ty=cy+((p.y>=axis*.85)?16:-8);const t=el('text',{x:tx,y:ty,'text-anchor':p.x>=axis*.77?'end':'start','font-size':12,'font-weight':700,fill:'#244f57'},name);t.appendChild(el('title',{},`${name} ${fmtPair(p)}`));add(t)}
+  if(personal&&validChoice(personal,params)){add(el('circle',{cx:x(personal.x),cy:y(personal.y),r:10,fill:'#fff','stroke':'#162b37','stroke-width':2.2}));add(el('text',{x:x(personal.x)+13,y:y(personal.y)-11,'font-size':15,fill:'#172e37','font-weight':900},'★ A'))}
+  // SVG screen-point to Cartesian coordinates is handled by click event below.
+ }
+ function farthestPair(arr){let aa=arr[0],bb=arr[1],d=-1;for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const u=arr[i],v=arr[j],dt=Math.hypot(u.x-v.x,u.y-v.y);if(dt>d){aa=u;bb=v;d=dt}}return[aa,bb]}
+ function solve(poly,goal){if(!poly.length)return null;let max=-Infinity,ties=[];for(const p of poly){let z=goal.a*p.x+goal.b*p.y;if(z>max+1e-6){max=z;ties=[p]}else if(close(z,max))ties.push(p)}return{...goal,ties,bestZ:max,short:goal.id==='goalGrow'?'成長':goal.id==='goalBalance'?'平衡':'健康'}}
+ function message(text,type){const e=$('graphError');e.textContent=text;e.className='error show';e.style.color=type==='ok'?'#08776f':'#ae4a4a';if(feedbackTimeout)clearTimeout(feedbackTimeout);feedbackTimeout=setTimeout(()=>{e.className='error';e.textContent=''},3900)}
+ function render(){const params=getData();const selected=goals.filter(g=>$(g.id).checked);if(!params){current=null;personal=null;$('status').textContent='請修正輸入';$('status').className='status bad';$('chart').replaceChildren();$('constraints').textContent='請先完成有效的數值輸入。';$('vertices').textContent='—';$('choiceResult').textContent='—';$('optimal').textContent='—';return}
+  const {F,P,R,K,H}=params,axis=Math.max(6,Math.min(25,Math.ceil(Math.max(F,P,R,H)+1)));
+  const planes=[{a:1,b:1,c:F},{a:1,b:0,c:P},{a:K,b:-1,c:-R},{a:0,b:1,c:H},{a:-1,b:0,c:0},{a:0,b:-1,c:0}];
+  const poly=calculatePolygon(axis,planes);const optimals=selected.map(g=>solve(poly,g)).filter(Boolean);
+  if(personal&&!validChoice(personal,params))personal=null;
+  const area=Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p.x*q.y-q.x*p.y},0)/2);
+  const state=poly.length===0?'empty':area<1e-7?'degenerate':'normal';current={params,polygon:poly,optimals,axis,state};
+  $('status').textContent=state==='empty'?'沒有可行解':state==='degenerate'?'可行域退化為線段／單點':`${poly.length} 個頂點・可行域成立`;
+  $('status').className='status '+(state==='empty'?'bad':state==='degenerate'?'neutral':'');
+  draw(params,poly,selected,optimals,axis);
+  html($('constraints'),[
+    ['時間限制',`x + y ≤ ${fmt(F)}`],['學習能力',`x ≤ ${fmt(P)}`],['恢復需求',`y ≥ ${fmt(R)} ${K===0?'':'+ '+fmt(K)+'x'}`.trim()],['休閒上限',`y ≤ ${fmt(H)}`],['非負限制','x ≥ 0、y ≥ 0']
+  ].map(([label,val])=>`<div class="eq"><span>${label}</span><b>${val}</b></div>`).join(''));
+  if(state==='empty')$('vertices').innerHTML='<div class="alert">這組條件沒有任何共同符合的點。可以試著增加可支配時間 F、提高休閒上限 H，或降低基本恢復需求 R，再觀察圖形。</div>';
+  else $('vertices').innerHTML=`<ul class="point-list">${poly.map((p,i)=>`<li><b>V${i+1}</b> ${fmtPair(p)}</li>`).join('')}</ul>${state==='degenerate'?'<div class="alert">目前只有線段或單點符合條件，並不是具有面積的區域。</div>':''}`;
+  $('choiceResult').innerHTML=personal?`<b>★ 自己選的 A 點：</b> ${fmtPair(personal)}<br>x = ${fmt(personal.x)} 小時；y = ${fmt(personal.y)} 小時。`:'尚未選擇個人生活安排點 A。請點擊可行域中的位置。';
+  if(state==='empty')$('optimal').innerHTML='<div class="alert">目前沒有可行解，因此無法求出目標函數的最佳值。</div>';
+  else if(!optimals.length)$('optimal').innerHTML='<div class="notice">尚未勾選人生價值取向。請在左側勾選一個或多個目標函數。</div>';
+  else $('optimal').innerHTML=optimals.map(g=>{const many=g.ties.length>1;const ends=many?farthestPair(g.ties):[];return `<div class="opt-card" style="--c:${g.color}"><b style="color:${g.color}">${g.title}｜Z = ${g.a}x + ${g.b}y</b><div class="opt-txt">最大值 <strong>Z = ${fmt(g.bestZ)}</strong>　${many?`有無限多個最佳解，最佳線段端點：${fmtPair(ends[0])}、${fmtPair(ends[1])}`:`最佳點：${fmtPair(g.ties[0])}`}</div></div>`}).join('');
+ }
+ function reset(){for(const [k,v] of Object.entries(defaults))$(k).value=v;goals.forEach((g,i)=>$(g.id).checked=i===0);personal=null;$('graphError').className='error';render()}
+ document.querySelectorAll('.form-grid input, .choice input').forEach(e=>e.addEventListener('input',render));
+ $('resetBtn').addEventListener('click',reset);
+ $('chart').addEventListener('click',e=>{if(!current||current.state==='empty')return;const svg=$('chart'),r=svg.getBoundingClientRect();const ux=(e.clientX-r.left)/r.width*720,uy=(e.clientY-r.top)/r.height*630;const s=chart.size/current.axis;const xx=(ux-chart.left)/s,yy=(chart.top+chart.size-uy)/s;const choice={x:Math.round(xx*4)/4,y:Math.round(yy*4)/4};if(choice.x<0||choice.y<0){message('請點擊第一象限的可行域內。');return}if(validChoice(choice,current.params)){personal=choice;render();message(`已標記自己的選擇 A = ${fmtPair(choice)}`,'ok')}else message('這個位置不符合所有限制條件。請點擊綠色可行域內的點（以 0.25 小時為單位）。')});
+ $('pngBtn').addEventListener('click',()=>{if(!current){message('請先輸入有效數值。');return}const original=$('chart');const cloned=original.cloneNode(true);cloned.setAttribute('xmlns',SVG);const bg=el('rect',{x:0,y:0,width:720,height:630,fill:'#ffffff'});cloned.insertBefore(bg,cloned.firstChild);const src=new XMLSerializer().serializeToString(cloned);const blob=new Blob([src],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=1260;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(b=>{if(!b){message('圖片產生失敗，請改用列印功能。');return}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='我的人生可行域_'+($('studentName').value.trim()||'圖形')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)},'image/png')};img.onerror=()=>{URL.revokeObjectURL(url);message('圖片產生失敗，請改用列印功能。')};img.src=url});
+ $('printBtn').addEventListener('click',()=>window.print());
+ render();
+ window.__linearApp={calculatePolygon,solve,validChoice,getState:()=>current};
+})();
+</script>
+</body>
+</html>
